@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Detective's Desk - AI Mystery Game</title>
+  <!-- Google Fonts for retro typewriter, handwritten notes, and desk labels -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Special+Elite&family=Reenie+Beanie&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- DESK BACKGROUND SURFACE -->
+  <div class="desk-surface"></div>
+
+  <!-- AUDIO CONTROLS (Tack-on note on the desk) -->
+  <div id="audio-widget" class="paper-scrap audio-scrap hidden">
+    <div class="pin"></div>
+    <div class="scrap-content">
+      <button id="toggle-audio-btn" class="stamp-btn small">
+        <span class="sound-icon">🔊</span> Tension Loop: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- GAME CONTAINER -->
+  <div class="game-container">
+
+    <!-- START SCREEN (Closed Dossier Folder) -->
+    <div id="start-screen" class="dossier-folder-closed active">
+      <div class="folder-cover">
+        <div class="embossed-title">DEPARTMENT OF INVESTIGATION</div>
+        <div class="confidential-stamp">CONFIDENTIAL</div>
+        
+        <div class="dossier-tag">
+          <span>CASE FILE: RANDOM_GEN</span>
+        </div>
+
+        <div class="folder-contents-peek">
+          <div class="instruction-paper">
+            <div class="paperclip"></div>
+            <h3>INSTRUCTIONS FOR THE FIELD</h3>
+            <p>1. <strong>Examine the Dossier:</strong> Read the crime overview and the details of the physical evidence left at the scene.</p>
+            <p>2. <strong>Interrogate the Suspects:</strong> Cross-examine the three suspects by asking them about their whereabouts, their relationship with the victim, their opinion on the physical evidence, and their thoughts on each other.</p>
+            <p>3. <strong>Find the Inconsistency:</strong> The innocent suspects tell the truth. The culprit lies. Spot the single logical contradiction where a suspect's statement conflicts with the physical evidence or an established fact.</p>
+            <p>4. <strong>Sign the Warrant:</strong> Log your clues, type your notes on the pad, and issue the arrest warrant for the correct suspect.</p>
+          </div>
+        </div>
+
+        <button id="start-game-btn" class="stamp-btn big">INITIALIZE INVESTIGATION</button>
+      </div>
+    </div>
+
+    <!-- MAIN GAME BOARD (The Detective's Desk) -->
+    <div id="game-board" class="desk-workspace hidden">
+      
+      <!-- LEFT AREA: Case File Folder -->
+      <div class="desk-item case-folder-open">
+        <div class="folder-tab">CASE REPORT</div>
+        <div class="folder-inside">
+          <h2 id="case-title" class="typewriter-title">THE CASE OF THE...</h2>
+          <hr class="paper-divider">
+          
+          <div class="folder-section">
+            <h4 class="section-label">CRIME SCENE REPORT</h4>
+            <p id="case-description" class="typed-text">Loading report details...</p>
+          </div>
+
+          <div class="folder-section">
+            <h4 class="section-label">VICTIM & INCIDENT DETAILS</h4>
+            <p><strong>Victim:</strong> <span id="case-victim">--</span></p>
+            <p><strong>Location:</strong> <span id="case-location">--</span></p>
+            <p><strong>Item Missing/Affected:</strong> <span id="case-item">--</span></p>
+          </div>
+
+          <!-- Scene Evidence Card Pinned with Red Yarn Anchor -->
+          <div class="evidence-card-pinned">
+            <div class="pin red-pin" id="evidence-yarn-anchor"></div>
+            <h4 class="evidence-label">EXHIBIT A: PHYSICAL EVIDENCE</h4>
+            <div id="evidence-details" class="evidence-details-box">
+              <strong>Item:</strong> <span id="evidence-name">--</span><br>
+              <p id="evidence-desc" class="handwritten">--</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER AREA: Murder Board (Polaroids) + Interrogation Sheet -->
+      <div class="desk-item main-investigation-area">
+        
+        <!-- Murder Board Cork Panel -->
+        <div class="murder-board">
+          <div class="board-header">BOARD OF INTEREST</div>
+          <div class="polaroid-row">
+            
+            <!-- Suspect 1 Polaroid -->
+            <div class="polaroid-card" id="polaroid-suspect_0" data-suspect-id="suspect_0">
+              <div class="pin blue-pin"></div>
+              <div class="photo-placeholder">
+                <svg viewBox="0 0 100 100" class="portrait-svg">
+                  <!-- Head silhouette -->
+                  <circle cx="50" cy="38" r="18" fill="#3a3028" />
+                  <path d="M25 80 C 25 55, 75 55, 75 80 Z" fill="#3a3028" />
+                  <!-- Specially styled overlay for role (drawn in JS) -->
+                  <g class="role-overlay"></g>
+                </svg>
+              </div>
+              <div class="tape-strip"></div>
+              <div class="suspect-tag-name">Suspect 1</div>
+            </div>
+
+            <!-- Suspect 2 Polaroid -->
+            <div class="polaroid-card" id="polaroid-suspect_1" data-suspect-id="suspect_1">
+              <div class="pin blue-pin"></div>
+              <div class="photo-placeholder">
+                <svg viewBox="0 0 100 100" class="portrait-svg">
+                  <circle cx="50" cy="38" r="18" fill="#3a3028" />
+                  <path d="M25 80 C 25 55, 75 55, 75 80 Z" fill="#3a3028" />
+                  <g class="role-overlay"></g>
+                </svg>
+              </div>
+              <div class="tape-strip"></div>
+              <div class="suspect-tag-name">Suspect 2</div>
+            </div>
+
+            <!-- Suspect 3 Polaroid -->
+            <div class="polaroid-card" id="polaroid-suspect_2" data-suspect-id="suspect_2">
+              <div class="pin blue-pin"></div>
+              <div class="photo-placeholder">
+                <svg viewBox="0 0 100 100" class="portrait-svg">
+                  <circle cx="50" cy="38" r="18" fill="#3a3028" />
+                  <path d="M25 80 C 25 55, 75 55, 75 80 Z" fill="#3a3028" />
+                  <g class="role-overlay"></g>
+                </svg>
+              </div>
+              <div class="tape-strip"></div>
+              <div class="suspect-tag-name">Suspect 3</div>
+            </div>
+
+          </div>
+          
+        </div>
+
+        <!-- Typewriter Interrogation Transcript Sheet -->
+        <div class="typewriter-transcript-sheet">
+          <div class="paper-roller-top"></div>
+          <div class="transcript-paper">
+            <div id="transcript-suspect-banner" class="transcript-suspect-banner">
+              <strong>INTERROGATION FILE:</strong> <span id="banner-suspect-name">None Selected</span> (<span id="banner-suspect-role">--</span>)
+              <div class="suspect-trait-note handwritten" id="banner-suspect-trait">Select a suspect's photograph to begin interrogation...</div>
+            </div>
+            
+            <div id="transcript-chat-log" class="transcript-chat-log">
+              <!-- Dynamically populated typewriter chat bubbles -->
+              <div class="system-message typed-text">Select a suspect's Polaroid above, then choose a line of questioning below. The typewriter will record their exact words.</div>
+            </div>
+
+            <!-- Interrogation Clickable Options -->
+            <div id="question-panel" class="question-panel hidden">
+              <div class="question-list-header">INTERROGATION DIRECTIVES:</div>
+              <div class="question-buttons-grid">
+                <button class="question-btn paper-tag" data-question-type="whereabouts">
+                  Ask about alibi
+                </button>
+                <button class="question-btn paper-tag" data-question-type="relationship">
+                  Ask about victim relationship
+                </button>
+                <button class="question-btn paper-tag" data-question-type="evidence">
+                  Ask about Exhibit A
+                </button>
+                <button class="question-btn paper-tag" data-question-type="others">
+                  Ask about suspicions of others
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT AREA: Detective's Notepad & Arrest Warrant -->
+      <div class="desk-item detective-notebook">
+        <div class="notebook-spiral"></div>
+        <div class="notebook-page">
+          <h3>CASE NOTES</h3>
+          
+          <!-- Clue Checklist -->
+          <div class="notebook-section">
+            <div class="notebook-label">DEDUCTION CHECKLIST</div>
+            <ul class="clue-checklist">
+              <li>
+                <input type="checkbox" id="chk-evidence">
+                <label for="chk-evidence">Analysed Physical Evidence</label>
+              </li>
+              <li>
+                <input type="checkbox" id="chk-suspect-0">
+                <label for="chk-suspect-0">Interrogated Suspect 1</label>
+              </li>
+              <li>
+                <input type="checkbox" id="chk-suspect-1">
+                <label for="chk-suspect-1">Interrogated Suspect 2</label>
+              </li>
+              <li>
+                <input type="checkbox" id="chk-suspect-2">
+                <label for="chk-suspect-2">Interrogated Suspect 3</label>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Free-text Scratch Notepad -->
+          <div class="notebook-section notebook-freeform">
+            <div class="notebook-label">SCRIBBLED OBSERVATIONS</div>
+            <textarea id="notebook-textarea" placeholder="Write down contradictions, notes, and timelines here..."></textarea>
+          </div>
+
+          <!-- Warrant Box -->
+          <div class="warrant-envelope">
+            <div class="warrant-stamp">ARREST WARRANT</div>
+            <div class="warrant-interior">
+              <label for="accuse-select">Accuse Culprit:</label>
+              <select id="accuse-select">
+                <option value="" disabled selected>-- Select Suspect --</option>
+                <option value="suspect_0">Suspect 1</option>
+                <option value="suspect_1">Suspect 2</option>
+                <option value="suspect_2">Suspect 3</option>
+              </select>
+              <button id="accuse-btn" class="stamp-btn crimson-btn">SIGN & EXECUTE WARRANT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SVG layer to draw the connecting red thread strings across the desk -->
+      <svg class="yarn-svg-layer" id="yarn-overlay"></svg>
+    </div>
+
+    <!-- END SCREEN (Forensic Verdict Dossier) -->
+    <div id="end-screen" class="verdict-folder-open hidden">
+      <div class="verdict-folder-inside">
+        <div class="verdict-header">
+          <div class="verdict-title">OFFICIAL CASE DEBRIEFING</div>
+          <div id="verdict-stamp" class="verdict-stamp-mark">SOLVED</div>
+        </div>
+        
+        <hr class="paper-divider">
+
+        <div class="verdict-content">
+          <div class="verdict-summary-paper">
+            <h3>FORENSIC OUTCOME</h3>
+            <p id="verdict-status-text" class="typed-text-verdict">Evaluating evidence...</p>
+            
+            <div class="solution-details-box">
+              <h4>CASE SOLUTION DETAILS</h4>
+              <p id="verdict-explanation-text">The detailed breakdown of the suspect's lies and how the clues pointed to them...</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="replay-btn" class="stamp-btn big">FILE NEW CASE</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="cases.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
